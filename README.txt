@@ -1,19 +1,15 @@
-# NCS Family Call PWA
+NCS FAMILY CALL PWA
 
-## Installeren op Samsung
-1. Upload de volledige inhoud van deze map naar een HTTPS-host, bijvoorbeeld GitHub Pages.
-2. Open de gepubliceerde website in Chrome op de Samsung S25.
-3. Kies Chrome-menu (⋮) > App installeren / Toevoegen aan startscherm.
+GitHub Pages:
+1. Upload all files and the icons folder to the repository root.
+2. GitHub repository Settings > Pages.
+3. Deploy from a branch: main, folder /(root).
+4. Open the published HTTPS address in Chrome on the Samsung and choose Install app.
 
-## iPhone en Apple Watch
-1. Installeer ntfy uit de App Store op de iPhone.
-2. Abonneer je op exact dezelfde topic-code die je in NCS Family Call invult.
-3. Sta meldingen toe voor ntfy.
-4. In de Watch-app op iPhone: Mijn Watch > Meldingen > ntfy, en schakel meldingen in indien de app daar wordt weergegeven.
-5. Test terwijl de iPhone vergrendeld is en de Watch ontgrendeld is.
+On iPhone:
+1. Install ntfy from the App Store.
+2. Subscribe to exactly the same long random topic code entered in NCS Family Call.
+3. Allow ntfy notifications. In the iPhone Watch app, enable ntfy notifications if listed.
+4. Test with iPhone locked and Apple Watch unlocked.
 
-## Belangrijke beperking
-Dit is een PWA-verzender. De iPhone ontvangt meldingen via ntfy; de Apple Watch kan deze als gewone iPhone-meldingen tonen. De Watch is niet gegarandeerd hoorbaar: focus/stille modus, meldingsinstellingen, verbinding en watchOS-regels kunnen dit beïnvloeden. Geen alarm- of noodoproepsysteem.
-
-## Privacy
-ntfy.sh gebruikt topicnamen als geheim toegangstoken op de publieke server. Kies een lange willekeurige topicnaam en deel deze alleen met vertrouwde gezinsleden. Deel geen gevoelige gegevens. Voor sterkere privacy is een eigen ntfy-server met authenticatie aan te raden.
+A public ntfy.sh topic is effectively a bearer secret: anyone who knows it can publish/read messages. Use a long random code, keep it private, and do not send sensitive information. Notifications and audible alerts depend on device settings and watchOS behavior; this is not an emergency alarm.
