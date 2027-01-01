@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="NCS Family Call - stuur met één tik een familieoproep.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <title>NCS Family Call</title>
+  <style>
+    :root { color-scheme: dark; --bg:#080d1b; --panel:#111a2e; --muted:#9ba9c4; --cyan:#36e0d0; --purple:#9875ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; font-family:system-ui,-apple-system,Segoe UI,sans-serif; color:#f5f7ff;
+      background:radial-gradient(ellipse at 15% 5%,#252052 0,transparent 42%),radial-gradient(ellipse at 90% 90%,#073c46 0,transparent 38%),var(--bg);
+      display:flex; justify-content:center; padding:24px 16px calc(24px + env(safe-area-inset-bottom)); }
+    main { width:min(100%,460px); display:flex; flex-direction:column; gap:18px; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .brand { display:flex; align-items:center; gap:11px; }
+    .logo { width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#20cdbd,#7762ef);font-weight:900;color:#06101e;letter-spacing:-1px;box-shadow:0 8px 30px #24d6c333; }
+    h1 { font-size:19px; margin:0; letter-spacing:.6px; }
+    .sub { font-size:12px;color:var(--muted);margin-top:3px; }
+    .pill { font-size:11px;padding:7px 10px;border:1px solid #28564f;border-radius:99px;color:#75f3d9;background:#12332e;white-space:nowrap; }
+    .card { background:linear-gradient(145deg,#17223bde,#0e1729ed); border:1px solid #ffffff16;border-radius:24px;padding:20px;box-shadow:0 18px 55px #0005; }
+    .hero { text-align:center;padding:27px 20px 22px; }
+    .bell { width:76px;height:76px;margin:0 auto 15px;border-radius:25px;display:grid;place-items:center;font-size:36px;background:linear-gradient(145deg,#243d56,#26204d);border:1px solid #ffffff18; }
+    .hero h2 { margin:0;font-size:25px; }
+    .hero p { color:var(--muted);font-size:13px;margin:8px 0 21px; }
+    button { font:inherit;cursor:pointer; }
+    #call { width:100%;border:0;border-radius:18px;padding:19px 14px;color:#06151c;font-size:19px;font-weight:850;letter-spacing:.3px;background:linear-gradient(100deg,var(--cyan),#a1f5ce);box-shadow:0 9px 28px #28dbc044; }
+    #call:disabled { opacity:.55;cursor:wait; }
+    #status { min-height:22px;margin-top:15px;font-size:13px;color:#b9c7dc; }
+    .section-title { font-size:14px;font-weight:750;margin:0 0 13px; }
+    label { display:block;font-size:12px;color:#b8c5dc;margin:12px 0 7px; }
+    input,textarea { width:100%;border:1px solid #34415d;background:#0a1223;color:white;border-radius:12px;padding:13px;font:inherit;outline:none; }
+    input:focus,textarea:focus { border-color:var(--cyan); }
+    textarea { min-height:74px;resize:vertical; }
+    .small { color:var(--muted);font-size:11px;line-height:1.55; }
+    .actions { display:flex;gap:10px;margin-top:14px; }
+    .secondary { flex:1;border:1px solid #465473;background:#1a2740;color:#e8efff;border-radius:12px;padding:12px;font-weight:650; }
+    .warning { border-left:3px solid #e6b65b;padding:10px 12px;background:#3a2b152e;border-radius:8px;color:#e9d8b5;font-size:11px;line-height:1.55; }
+    footer { text-align:center;color:#71809e;font-size:11px;padding:3px; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><div class="logo">NCS</div><div><h1>FAMILY CALL</h1><div class="sub">Family alert network</div></div></div>
+    <div class="pill" id="network">● Klaar</div>
+  </header>
+
+  <section class="card hero">
+    <div class="bell">🔔</div>
+    <h2>Familieoproep</h2>
+    <p>Stuur een melding naar de iPhone en Apple Watch.</p>
+    <button id="call">📢 &nbsp; ROEP NAIM</button>
+    <div id="status" role="status" aria-live="polite">Stel eerst je geheime verbinding in.</div>
+  </section>
+
+  <section class="card">
+    <h3 class="section-title">⚙️ Verbinding instellen</h3>
+    <label for="topic">Geheime ntfy-topic</label>
+    <input id="topic" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Bijv. ncs-family-a8K2...">
+    <label for="message">Bericht dat wordt verstuurd</label>
+    <textarea id="message">Je moeder of vader roept je. Ga naar beneden.</textarea>
+    <div class="actions">
+      <button class="secondary" id="save">Opslaan</button>
+      <button class="secondary" id="install" hidden>Installeer app</button>
+    </div>
+    <p class="small">Gebruik op je iPhone exact hetzelfde topic in de ntfy-app. Bewaar de topic-code privé.</p>
+  </section>
+
+  <section class="warning">
+    <strong>Privacy:</strong> een ntfy-topic op ntfy.sh is geen privé-account. Iedereen die de topic-code kent, kan berichten lezen en versturen. Gebruik een lange, willekeurige code en deel die alleen met je gezin. Zet geen gevoelige informatie in meldingen.
+  </section>
+  <footer>Powered by NCS · Naim Cloud Software</footer>
+</main>
+<script>
+  const topicInput = document.getElementById('topic');
+  const messageInput = document.getElementById('message');
+  const statusEl = document.getElementById('status');
+  const callButton = document.getElementById('call');
+  const installButton = document.getElementById('install');
+  const network = document.getElementById('network');
+
+  topicInput.value = localStorage.getItem('ncs_topic') || '';
+  messageInput.value = localStorage.getItem('ncs_message') || messageInput.value;
+
+  document.getElementById('save').addEventListener('click', () => {
+    const topic = topicInput.value.trim();
+    if (!/^[A-Za-z0-9_-]{16,}$/.test(topic)) {
+      statusEl.textContent = 'Gebruik een topic van minstens 16 letters/cijfers, zonder spaties.';
+      return;
+    }
+    localStorage.setItem('ncs_topic', topic);
+    localStorage.setItem('ncs_message', messageInput.value.trim());
+    statusEl.textContent = 'Instellingen opgeslagen op dit apparaat.';
+  });
+
+  callButton.addEventListener('click', async () => {
+    const topic = topicInput.value.trim();
+    const message = messageInput.value.trim();
+    if (!/^[A-Za-z0-9_-]{16,}$/.test(topic)) {
+      statusEl.textContent = 'Vul eerst een geldige geheime topic-code in.';
+      topicInput.focus(); return;
+    }
+    if (!message) { statusEl.textContent = 'Vul eerst een bericht in.'; return; }
+    callButton.disabled = true;
+    statusEl.textContent = 'Oproep wordt verstuurd…';
+    try {
+      const response = await fetch('https://ntfy.sh/' + encodeURIComponent(topic), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain; charset=UTF-8',
+          'Title': 'NCS FAMILY CALL',
+          'Priority': 'urgent',
+          'Tags': 'bell'
+        },
+        body: message
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      localStorage.setItem('ncs_topic', topic);
+      localStorage.setItem('ncs_message', message);
+      statusEl.textContent = '✓ Oproep verzonden. Controleer de iPhone/Watch.';
+    } catch (error) {
+      statusEl.textContent = 'Niet verzonden. Controleer internet en probeer opnieuw.';
+    } finally {
+      callButton.disabled = false;
+    }
+  });
+
+  let installPrompt;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    installPrompt = event;
+    installButton.hidden = false;
+  });
+  installButton.addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    installButton.hidden = true;
+  });
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+  network.textContent = navigator.onLine ? '● Online' : '● Offline';
+  window.addEventListener('online', () => network.textContent = '● Online');
+  window.addEventListener('offline', () => network.textContent = '● Offline');
+</script>
+</body>
+</html>
